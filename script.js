@@ -339,79 +339,6 @@
       if (el.chipText) el.chipText.textContent = "Gagal Memuat Model Kertas";
     }
   }
-      console.warn("Library TensorFlow.js belum siap, menunggu script load...");
-      setTimeout(initTfjsModel, 400);
-      return;
-    }
-
-    try {
-      if (el.chipText) el.chipText.textContent = "Loading AI Model...";
-      await tf.ready();
-
-      // Utamakan akselerasi WebGL GPU
-      try {
-        await tf.setBackend("webgl");
-        app.backendName = "WebGL (GPU)";
-      } catch (eGpu) {
-        console.warn("WebGL tidak tersedia, fallback ke CPU:", eGpu);
-        await tf.setBackend("cpu");
-        app.backendName = "CPU";
-      }
-
-      console.log(`[MLOps] TF.js Backend aktif: ${tf.getBackend()}`);
-
-      // Lokasi Model Artifacts
-      const modelLocations = [
-        "./model_tfjs/model.json",
-        "model_tfjs/model.json",
-        "../model_tfjs/model.json",
-        "../../model_tfjs/model.json"
-      ];
-
-      let loaded = null;
-      for (const loc of modelLocations) {
-        try {
-          console.log(`[MLOps] Mencoba memuat model dari: ${loc}`);
-          loaded = await tf.loadLayersModel(loc, {
-            requestInit: { cache: "no-store" }
-          });
-          if (loaded) break;
-        } catch (err) {
-          console.warn(`[MLOps] Gagal memuat dari ${loc}:`, err);
-        }
-      }
-
-      if (!loaded) {
-        throw new Error("Tidak dapat memuat model.json dari semua path.");
-      }
-
-      app.tfModel = loaded;
-      app.modelReady = true;
-
-      // Warmup forward pass untuk mengompilasi shader WebGL
-      tf.tidy(() => {
-        const dummy = tf.zeros([1, 224, 224, 3]);
-        app.tfModel.predict(dummy);
-      });
-
-      console.log("[MLOps] MobileNetV2 Fine-Tuned siap untuk inferensi real-time!");
-      if (el.chipText) el.chipText.textContent = `AI Ready (${app.backendName})`;
-      if (el.sheetGpuVal) el.sheetGpuVal.textContent = `GPU WebGL Aktif (MobileNetV2)`;
-      if (el.diagBackend) el.diagBackend.textContent = app.backendName;
-      if (el.diagModel) el.diagModel.textContent = "MobileNetV2 v11.0 Production";
-
-      // Jalankan loop pemindaian kontinu begitu model dan kamera siap
-      startContinuousScanLoop();
-    } catch (err) {
-      console.error("[MLOps Error] Gagal inisialisasi model TF.js:", err);
-      if (el.chipText) el.chipText.textContent = "AI Fallback Active";
-      if (el.sheetGpuVal) el.sheetGpuVal.textContent = "Fallback Engine";
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // Perhitungan Koordinat Crop Presisi dari Kotak Viewfinder UI
-  // -------------------------------------------------------------------------
   function getViewfinderCropCoords(videoEl, viewfinderEl) {
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
@@ -973,49 +900,6 @@
       console.log("[MLOps] MobileNetV2 Koin TFJS siap!");
     } catch (err) {
       console.warn("[MLOps] Error model koin:", err);
-    }
-  }
-      setTimeout(initCoinModel, 400);
-      return;
-    }
-
-    try {
-      await tf.ready();
-      const coinModelLocations = [
-        "./model_coin_tfjs/model.json",
-        "model_coin_tfjs/model.json",
-        "../model_coin_tfjs/model.json"
-      ];
-
-      let loaded = null;
-      for (const loc of coinModelLocations) {
-        try {
-          console.log(`[MLOps] Memuat model koin dari: ${loc}`);
-          loaded = await tf.loadLayersModel(loc, {
-            requestInit: { cache: "no-store" }
-          });
-          if (loaded) break;
-        } catch (err) {
-          console.warn(`[MLOps] Percobaan memuat koin dari ${loc} gagal:`, err);
-        }
-      }
-
-      if (!loaded) {
-        throw new Error("Tidak dapat menemukan model_coin_tfjs/model.json.");
-      }
-
-      app.tfCoinModel = loaded;
-      app.coinModelReady = true;
-
-      // Warmup forward pass untuk kompilasi shader WebGL
-      tf.tidy(() => {
-        const dummy = tf.zeros([1, 224, 224, 3]);
-        app.tfCoinModel.predict(dummy);
-      });
-
-      console.log("[MLOps] MobileNetV2 5-Class (Koin) siap inferensi!");
-    } catch (err) {
-      console.warn("[MLOps] Error inisialisasi model koin:", err);
     }
   }
 
