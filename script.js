@@ -51,7 +51,8 @@
     { index: 0, code: "100",  nominal: 100,  name: "Seratus Rupiah Koin",     badge: "100",   valClass: "val-coin-100",  hero: "Prof. Herman Johannes",     color: "#94a3b8" },
     { index: 1, code: "1000", nominal: 1000, name: "Seribu Rupiah Koin",      badge: "1.000", valClass: "val-coin-1000", hero: "Mr. I Gusti Ketut Pudja",   color: "#eab308" },
     { index: 2, code: "200",  nominal: 200,  name: "Dua Ratus Rupiah Koin",   badge: "200",   valClass: "val-coin-200",  hero: "Dr. Tjipto Mangoenkoesoemo",color: "#cbd5e1" },
-    { index: 3, code: "500",  nominal: 500,  name: "Lima Ratus Rupiah Koin",  badge: "500",   valClass: "val-coin-500",  hero: "Letjen TNI T.B. Simatupang",color: "#e2e8f0" }
+    { index: 3, code: "500",  nominal: 500,  name: "Lima Ratus Rupiah Koin",  badge: "500",   valClass: "val-coin-500",  hero: "Letjen TNI T.B. Simatupang",color: "#e2e8f0" },
+    { index: 4, code: "sisi_garuda", nominal: 0, name: "Sisi Garuda / Pahlawan", badge: "Garuda", valClass: "val-coin-garuda", hero: "Lambang Garuda / Pahlawan", color: "#a855f7" }
   ];
   window.COIN_CLASSES = COIN_CLASSES;
 
@@ -1088,9 +1089,19 @@
         const cScore = cTop ? (cTop.prob + 0.45 * cMargin) : 0;
 
         let chosen = null;
-        if (cTop && cTop.prob >= 0.60 && cScore > bScore) {
+        if (cTop && cTop.code === "sisi_garuda" && cTop.prob >= 0.42) {
+          if (el.pillTitle) el.pillTitle.textContent = "Sisi Garuda Koin";
+          if (el.pillSub) el.pillSub.textContent = "Balik koin ke sisi angka nominal";
+          if (el.statusText) el.statusText.textContent = "Balik koinnya";
+          if (app.lastSpokenNominal !== "sisi_garuda") {
+            app.lastSpokenNominal = "sisi_garuda";
+            speakText("Balik koinnya ke sisi angka");
+          }
+          await sleep(300);
+          continue;
+        } else if (cTop && cTop.prob >= 0.55 && (cScore * 1.15) >= bScore) {
           chosen = { tipe: "koin", label: cTop.code, nominal: cTop.nominal, confidence: cTop.prob };
-        } else if (bTop && bTop.prob >= 0.60 && bScore >= cScore) {
+        } else if (bTop && bTop.prob >= 0.65 && bScore > (cScore * 1.15)) {
           chosen = { tipe: "kertas", label: bTop.code, nominal: bTop.nominal, confidence: bTop.prob };
         }
 
